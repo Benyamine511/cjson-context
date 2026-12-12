@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# Distribution name "cjson-context"; import name "cjson_context" (no collision with the
+# unrelated legacy PyPI project "python-cjson", which installs a top-level "cjson").
+name = "cjson-context"
+version = "0.1.0"
+description = "Stateful context engineering, delta sync, and token-budgeted context projection for multi-agent Python pipelines."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Benyamine Mazouni" }]
+keywords = ["context-engineering", "multi-agent", "llm", "delta", "state-management", "hmac"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Benyamine511/cjson-context"
+Repository = "https://github.com/Benyamine511/cjson-context"
+Issues = "https://github.com/Benyamine511/cjson-context/issues"
+Changelog = "https://github.com/Benyamine511/cjson-context/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+embeddings = ["sentence-transformers>=3.0", "numpy>=1.24"]
+tokenizer = ["tiktoken>=0.7"]
+benchmark = ["tiktoken>=0.7"]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.6", "build>=1.2", "tiktoken>=0.7", "numpy>=1.24"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["cjson_context", "cjson_context.*"]
+exclude = ["tests*", "benchmarks*", "examples*"]
+
+[tool.setuptools.package-data]
+cjson_context = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004", "S101"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["sentence_transformers", "sentence_transformers.*", "tiktoken", "tiktoken.*"]
+ignore_missing_imports = true

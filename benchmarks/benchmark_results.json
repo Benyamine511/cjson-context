@@ -1,0 +1,361 @@
+{
+  "cjson_version": "5.3.0",
+  "python": "3.12.14",
+  "repeats": 5,
+  "tokenizers": [
+    "cl100k_base",
+    "o200k_base"
+  ],
+  "regimes": {
+    "realistic_12hop": {
+      "hops": 12,
+      "methods": {
+        "cjson": {
+          "bytes": 2770,
+          "frame_types": "IPPPPPPPPPPP",
+          "evaluation": {
+            "evaluator": "default Evaluator()",
+            "cross_check_passed": 12,
+            "reasoning_eval_passed": 12,
+            "all_evals_passed": 11,
+            "signals": {
+              "STABLE": 10,
+              "ADAPT_TOOL": 1,
+              "ADAPT_BOTH": 1
+            }
+          },
+          "latency_ms_p50": 0.1013,
+          "latency_ms_p95": 0.1241,
+          "peak_memory_bytes": 54970,
+          "tokens": {
+            "cl100k_base": 868,
+            "o200k_base": 882
+          }
+        },
+        "cjson_hmac": {
+          "bytes": 3329,
+          "frame_types": "IPPPPPPPPPPP",
+          "latency_ms_p50": 0.1234,
+          "latency_ms_p95": 0.1496,
+          "peak_memory_bytes": 56057,
+          "tokens": {
+            "cl100k_base": 1251,
+            "o200k_base": 1242
+          }
+        },
+        "full_state_json": {
+          "bytes": 13494,
+          "latency_ms_p50": 0.0222,
+          "latency_ms_p95": 0.031,
+          "peak_memory_bytes": 299018,
+          "tokens": {
+            "cl100k_base": 3482,
+            "o200k_base": 3550
+          }
+        },
+        "hop_delta_json": {
+          "bytes": 2819,
+          "latency_ms_p50": 0.0135,
+          "latency_ms_p95": 0.0173,
+          "peak_memory_bytes": 284698,
+          "tokens": {
+            "cl100k_base": 735,
+            "o200k_base": 767
+          }
+        },
+        "rfc7386_merge_patch": {
+          "bytes": 9373,
+          "latency_ms_p50": 0.0657,
+          "latency_ms_p95": 0.0953,
+          "peak_memory_bytes": 295532,
+          "tokens": {
+            "cl100k_base": 2185,
+            "o200k_base": 2227
+          }
+        },
+        "full_state_gzip": {
+          "bytes": 7225,
+          "latency_ms_p50": 0.0711,
+          "latency_ms_p95": 0.1093,
+          "peak_memory_bytes": 590094,
+          "tokens": null
+        },
+        "hop_delta_gzip": {
+          "bytes": 2159,
+          "latency_ms_p50": 0.0338,
+          "latency_ms_p95": 0.0425,
+          "peak_memory_bytes": 583149,
+          "tokens": null
+        },
+        "full_state_zlib_stream": {
+          "bytes": 1548,
+          "latency_ms_p50": 0.0429,
+          "latency_ms_p95": 0.0591,
+          "peak_memory_bytes": 356010,
+          "tokens": null
+        }
+      }
+    },
+    "sparse_30hop_1000keys_1change": {
+      "hops": 30,
+      "methods": {
+        "cjson": {
+          "bytes": 38965,
+          "frame_types": "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+          "evaluation": {
+            "evaluator": "pass-through (synthetic regime)",
+            "cross_check_passed": 30,
+            "reasoning_eval_passed": 30,
+            "all_evals_passed": 30,
+            "signals": {
+              "STABLE": 30
+            }
+          },
+          "latency_ms_p50": 0.0735,
+          "latency_ms_p95": 0.1278,
+          "peak_memory_bytes": 1325676,
+          "tokens": {
+            "cl100k_base": 14440,
+            "o200k_base": 15471
+          }
+        },
+        "cjson_hmac": {
+          "bytes": 40352,
+          "frame_types": "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+          "latency_ms_p50": 0.0947,
+          "latency_ms_p95": 0.1608,
+          "peak_memory_bytes": 1334514,
+          "tokens": {
+            "cl100k_base": 15406,
+            "o200k_base": 16399
+          }
+        },
+        "full_state_json": {
+          "bytes": 1087209,
+          "latency_ms_p50": 0.571,
+          "latency_ms_p95": 0.6024,
+          "peak_memory_bytes": 1264849,
+          "tokens": {
+            "cl100k_base": 395400,
+            "o200k_base": 425430
+          }
+        },
+        "hop_delta_json": {
+          "bytes": 39427,
+          "latency_ms_p50": 0.0095,
+          "latency_ms_p95": 0.0336,
+          "peak_memory_bytes": 1080118,
+          "tokens": {
+            "cl100k_base": 14216,
+            "o200k_base": 15275
+          }
+        },
+        "rfc7386_merge_patch": {
+          "bytes": 51158,
+          "latency_ms_p50": 2.6023,
+          "latency_ms_p95": 2.9484,
+          "peak_memory_bytes": 1541780,
+          "tokens": {
+            "cl100k_base": 17737,
+            "o200k_base": 18771
+          }
+        },
+        "full_state_gzip": {
+          "bytes": 224963,
+          "latency_ms_p50": 2.2663,
+          "latency_ms_p95": 2.318,
+          "peak_memory_bytes": 1272462,
+          "tokens": null
+        },
+        "hop_delta_gzip": {
+          "bytes": 10995,
+          "latency_ms_p50": 0.026,
+          "latency_ms_p95": 0.0691,
+          "peak_memory_bytes": 1316042,
+          "tokens": null
+        },
+        "full_state_zlib_stream": {
+          "bytes": 221871,
+          "latency_ms_p50": 5.6238,
+          "latency_ms_p95": 6.2578,
+          "peak_memory_bytes": 1305134,
+          "tokens": null
+        }
+      }
+    },
+    "dense_30hop_200keys_200changes": {
+      "hops": 30,
+      "methods": {
+        "cjson": {
+          "bytes": 126634,
+          "frame_types": "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+          "evaluation": {
+            "evaluator": "pass-through (synthetic regime)",
+            "cross_check_passed": 30,
+            "reasoning_eval_passed": 30,
+            "all_evals_passed": 30,
+            "signals": {
+              "STABLE": 30
+            }
+          },
+          "latency_ms_p50": 1.6087,
+          "latency_ms_p95": 1.7493,
+          "peak_memory_bytes": 1957350,
+          "tokens": {
+            "cl100k_base": 55979,
+            "o200k_base": 61981
+          }
+        },
+        "cjson_hmac": {
+          "bytes": 128021,
+          "frame_types": "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+          "latency_ms_p50": 1.8172,
+          "latency_ms_p95": 1.9215,
+          "peak_memory_bytes": 1997430,
+          "tokens": {
+            "cl100k_base": 56916,
+            "o200k_base": 62872
+          }
+        },
+        "full_state_json": {
+          "bytes": 236577,
+          "latency_ms_p50": 0.2137,
+          "latency_ms_p95": 0.3596,
+          "peak_memory_bytes": 479591,
+          "tokens": {
+            "cl100k_base": 88765,
+            "o200k_base": 94795
+          }
+        },
+        "hop_delta_json": {
+          "bytes": 115554,
+          "latency_ms_p50": 0.2494,
+          "latency_ms_p95": 0.3693,
+          "peak_memory_bytes": 503659,
+          "tokens": {
+            "cl100k_base": 49984,
+            "o200k_base": 50243
+          }
+        },
+        "rfc7386_merge_patch": {
+          "bytes": 128097,
+          "latency_ms_p50": 0.9422,
+          "latency_ms_p95": 1.6953,
+          "peak_memory_bytes": 554833,
+          "tokens": {
+            "cl100k_base": 53505,
+            "o200k_base": 53739
+          }
+        },
+        "full_state_gzip": {
+          "bytes": 48045,
+          "latency_ms_p50": 0.3655,
+          "latency_ms_p95": 0.4547,
+          "peak_memory_bytes": 711138,
+          "tokens": null
+        },
+        "hop_delta_gzip": {
+          "bytes": 28543,
+          "latency_ms_p50": 0.3585,
+          "latency_ms_p95": 0.4356,
+          "peak_memory_bytes": 751130,
+          "tokens": null
+        },
+        "full_state_zlib_stream": {
+          "bytes": 28021,
+          "latency_ms_p50": 0.4654,
+          "latency_ms_p95": 1.6384,
+          "peak_memory_bytes": 513203,
+          "tokens": null
+        }
+      }
+    },
+    "large_30hop_5000keys_10changes": {
+      "hops": 30,
+      "methods": {
+        "cjson": {
+          "bytes": 200605,
+          "frame_types": "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+          "evaluation": {
+            "evaluator": "pass-through (synthetic regime)",
+            "cross_check_passed": 30,
+            "reasoning_eval_passed": 30,
+            "all_evals_passed": 30,
+            "signals": {
+              "STABLE": 30
+            }
+          },
+          "latency_ms_p50": 0.1594,
+          "latency_ms_p95": 0.2747,
+          "peak_memory_bytes": 6709131,
+          "tokens": {
+            "cl100k_base": 81009,
+            "o200k_base": 86301
+          }
+        },
+        "cjson_hmac": {
+          "bytes": 201992,
+          "frame_types": "IPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+          "latency_ms_p50": 0.1892,
+          "latency_ms_p95": 0.3044,
+          "peak_memory_bytes": 6703677,
+          "tokens": {
+            "cl100k_base": 81948,
+            "o200k_base": 87192
+          }
+        },
+        "full_state_json": {
+          "bytes": 5770652,
+          "latency_ms_p50": 3.0505,
+          "latency_ms_p95": 5.3488,
+          "peak_memory_bytes": 5245865,
+          "tokens": {
+            "cl100k_base": 2316095,
+            "o200k_base": 2466125
+          }
+        },
+        "hop_delta_json": {
+          "bytes": 200545,
+          "latency_ms_p50": 0.0243,
+          "latency_ms_p95": 0.1712,
+          "peak_memory_bytes": 4330127,
+          "tokens": {
+            "cl100k_base": 80524,
+            "o200k_base": 85583
+          }
+        },
+        "rfc7386_merge_patch": {
+          "bytes": 212682,
+          "latency_ms_p50": 13.2283,
+          "latency_ms_p95": 16.0235,
+          "peak_memory_bytes": 6534679,
+          "tokens": {
+            "cl100k_base": 84045,
+            "o200k_base": 89079
+          }
+        },
+        "full_state_gzip": {
+          "bytes": 1068460,
+          "latency_ms_p50": 15.4322,
+          "latency_ms_p95": 17.2333,
+          "peak_memory_bytes": 5281872,
+          "tokens": null
+        },
+        "hop_delta_gzip": {
+          "bytes": 39995,
+          "latency_ms_p50": 0.0463,
+          "latency_ms_p95": 0.2265,
+          "peak_memory_bytes": 4365301,
+          "tokens": null
+        },
+        "full_state_zlib_stream": {
+          "bytes": 1064042,
+          "latency_ms_p50": 17.8901,
+          "latency_ms_p95": 19.8406,
+          "peak_memory_bytes": 5314567,
+          "tokens": null
+        }
+      }
+    }
+  }
+}

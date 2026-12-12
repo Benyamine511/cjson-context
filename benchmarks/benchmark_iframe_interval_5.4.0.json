@@ -1,0 +1,107 @@
+{
+ "hops": 500,
+ "results": {
+  "A": {
+   "architecture": "linear",
+   "50": {
+    "total_bytes": 1145675,
+    "i_frames": 10
+   },
+   "250": {
+    "total_bytes": 351197,
+    "i_frames": 2
+   },
+   "none": {
+    "total_bytes": 251866,
+    "i_frames": 1
+   },
+   "ratio_50_over_250": 3.262,
+   "ratio_250_over_none": 1.394
+  },
+  "B": {
+   "architecture": "supervisor",
+   "50": {
+    "total_bytes": 520950,
+    "i_frames": 10
+   },
+   "250": {
+    "total_bytes": 311777,
+    "i_frames": 2
+   },
+   "none": {
+    "total_bytes": 285503,
+    "i_frames": 1
+   },
+   "ratio_50_over_250": 1.671,
+   "ratio_250_over_none": 1.092
+  },
+  "C": {
+   "architecture": "parallel (8 workers)",
+   "50": {
+    "total_bytes": 939669,
+    "i_frames": 10
+   },
+   "250": {
+    "total_bytes": 312636,
+    "i_frames": 2
+   },
+   "none": {
+    "total_bytes": 234203,
+    "i_frames": 1
+   },
+   "ratio_50_over_250": 3.006,
+   "ratio_250_over_none": 1.335
+  },
+  "D": {
+   "architecture": "generator<->critic",
+   "50": {
+    "total_bytes": 584517,
+    "i_frames": 10
+   },
+   "250": {
+    "total_bytes": 385054,
+    "i_frames": 2
+   },
+   "none": {
+    "total_bytes": 360212,
+    "i_frames": 1
+   },
+   "ratio_50_over_250": 1.518,
+   "ratio_250_over_none": 1.069
+  },
+  "E": {
+   "architecture": "router/DAG",
+   "50": {
+    "total_bytes": 438693,
+    "i_frames": 10
+   },
+   "250": {
+    "total_bytes": 265127,
+    "i_frames": 2
+   },
+   "none": {
+    "total_bytes": 243332,
+    "i_frames": 1
+   },
+   "ratio_50_over_250": 1.655,
+   "ratio_250_over_none": 1.09
+  },
+  "F": {
+   "architecture": "hierarchical",
+   "50": {
+    "total_bytes": 483851,
+    "i_frames": 10
+   },
+   "250": {
+    "total_bytes": 263733,
+    "i_frames": 2
+   },
+   "none": {
+    "total_bytes": 236258,
+    "i_frames": 1
+   },
+   "ratio_50_over_250": 1.835,
+   "ratio_250_over_none": 1.116
+  }
+ }
+}

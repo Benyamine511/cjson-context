@@ -1,0 +1,238 @@
+{
+ "cjson_version": "5.4.0",
+ "python": "3.12.14",
+ "tiktoken": "0.14.0",
+ "platform": "Linux-6.12.115+-x86_64-with-glibc2.41",
+ "architectures": {
+  "A": {
+   "architecture": "linear",
+   "hops_checked": 500,
+   "mismatches_vs_ground_truth": 0,
+   "missing_required": 0,
+   "project_context_ms_p50": 0.1454,
+   "project_context_ms_p95": 0.1588,
+   "project_context_ms_max": 0.1949,
+   "counter_mode": "tiktoken",
+   "totals": {
+    "100": {
+     "full_state_json_tokens": 449770,
+     "full_state_data_only_tokens": 360221,
+     "project_context_tokens": 25079,
+     "ratio_vs_full_state_json": 17.93,
+     "ratio_vs_full_state_data_only": 14.36
+    },
+    "500": {
+     "full_state_json_tokens": 10912973,
+     "full_state_data_only_tokens": 8932174,
+     "project_context_tokens": 126141,
+     "ratio_vs_full_state_json": 86.51,
+     "ratio_vs_full_state_data_only": 70.81
+    }
+   }
+  },
+  "B": {
+   "architecture": "supervisor",
+   "hops_checked": 500,
+   "mismatches_vs_ground_truth": 0,
+   "missing_required": 0,
+   "project_context_ms_p50": 0.0962,
+   "project_context_ms_p95": 0.2931,
+   "project_context_ms_max": 0.514,
+   "counter_mode": "tiktoken",
+   "totals": {
+    "100": {
+     "full_state_json_tokens": 136986,
+     "full_state_data_only_tokens": 50430,
+     "project_context_tokens": 18831,
+     "ratio_vs_full_state_json": 7.27,
+     "ratio_vs_full_state_data_only": 2.68
+    },
+    "500": {
+     "full_state_json_tokens": 2384944,
+     "full_state_data_only_tokens": 461888,
+     "project_context_tokens": 129688,
+     "ratio_vs_full_state_json": 18.39,
+     "ratio_vs_full_state_data_only": 3.56
+    }
+   }
+  },
+  "C": {
+   "architecture": "parallel (8 workers)",
+   "hops_checked": 500,
+   "mismatches_vs_ground_truth": 0,
+   "missing_required": 0,
+   "project_context_ms_p50": 0.0986,
+   "project_context_ms_p95": 0.1083,
+   "project_context_ms_max": 6.4144,
+   "counter_mode": "tiktoken",
+   "totals": {
+    "100": {
+     "full_state_json_tokens": 322627,
+     "full_state_data_only_tokens": 228596,
+     "project_context_tokens": 14391,
+     "ratio_vs_full_state_json": 22.42,
+     "ratio_vs_full_state_data_only": 15.88
+    },
+    "500": {
+     "full_state_json_tokens": 7481342,
+     "full_state_data_only_tokens": 5372847,
+     "project_context_tokens": 92811,
+     "ratio_vs_full_state_json": 80.61,
+     "ratio_vs_full_state_data_only": 57.89
+    }
+   }
+  },
+  "D": {
+   "architecture": "generator<->critic",
+   "hops_checked": 500,
+   "mismatches_vs_ground_truth": 0,
+   "missing_required": 0,
+   "project_context_ms_p50": 0.1396,
+   "project_context_ms_p95": 0.219,
+   "project_context_ms_max": 0.3323,
+   "counter_mode": "tiktoken",
+   "totals": {
+    "100": {
+     "full_state_json_tokens": 127870,
+     "full_state_data_only_tokens": 40723,
+     "project_context_tokens": 37093,
+     "ratio_vs_full_state_json": 3.45,
+     "ratio_vs_full_state_data_only": 1.1
+    },
+    "500": {
+     "full_state_json_tokens": 2309231,
+     "full_state_data_only_tokens": 384073,
+     "project_context_tokens": 185293,
+     "ratio_vs_full_state_json": 12.46,
+     "ratio_vs_full_state_data_only": 2.07
+    }
+   }
+  },
+  "E": {
+   "architecture": "router/DAG",
+   "hops_checked": 500,
+   "mismatches_vs_ground_truth": 0,
+   "missing_required": 0,
+   "project_context_ms_p50": 0.0778,
+   "project_context_ms_p95": 0.1158,
+   "project_context_ms_max": 0.4494,
+   "counter_mode": "tiktoken",
+   "totals": {
+    "100": {
+     "full_state_json_tokens": 102296,
+     "full_state_data_only_tokens": 16904,
+     "project_context_tokens": 13832,
+     "ratio_vs_full_state_json": 7.4,
+     "ratio_vs_full_state_data_only": 1.22
+    },
+    "500": {
+     "full_state_json_tokens": 2003336,
+     "full_state_data_only_tokens": 86201,
+     "project_context_tokens": 69837,
+     "ratio_vs_full_state_json": 28.69,
+     "ratio_vs_full_state_data_only": 1.23
+    }
+   }
+  },
+  "F": {
+   "architecture": "hierarchical",
+   "hops_checked": 500,
+   "mismatches_vs_ground_truth": 0,
+   "missing_required": 0,
+   "project_context_ms_p50": 0.0756,
+   "project_context_ms_p95": 0.1484,
+   "project_context_ms_max": 7.1061,
+   "counter_mode": "tiktoken",
+   "totals": {
+    "100": {
+     "full_state_json_tokens": 181840,
+     "full_state_data_only_tokens": 82634,
+     "project_context_tokens": 15389,
+     "ratio_vs_full_state_json": 11.82,
+     "ratio_vs_full_state_data_only": 5.37
+    },
+    "500": {
+     "full_state_json_tokens": 2728151,
+     "full_state_data_only_tokens": 515592,
+     "project_context_tokens": 82736,
+     "ratio_vs_full_state_json": 32.97,
+     "ratio_vs_full_state_data_only": 6.23
+    }
+   }
+  }
+ },
+ "scaling": [
+  {
+   "state_keys": 100,
+   "state_json_bytes": 11511,
+   "tiktoken": {
+    "ms_p50": 0.0871,
+    "ms_p95": 0.1021,
+    "tokens": 196,
+    "truncated": false,
+    "dropped": []
+   },
+   "heuristic": {
+    "ms_p50": 0.0338,
+    "ms_p95": 0.0453,
+    "tokens": 586,
+    "truncated": false,
+    "dropped": []
+   }
+  },
+  {
+   "state_keys": 1000,
+   "state_json_bytes": 117016,
+   "tiktoken": {
+    "ms_p50": 0.0868,
+    "ms_p95": 0.1006,
+    "tokens": 196,
+    "truncated": false,
+    "dropped": []
+   },
+   "heuristic": {
+    "ms_p50": 0.0337,
+    "ms_p95": 0.0448,
+    "tokens": 590,
+    "truncated": false,
+    "dropped": []
+   }
+  },
+  {
+   "state_keys": 5000,
+   "state_json_bytes": 594134,
+   "tiktoken": {
+    "ms_p50": 0.0879,
+    "ms_p95": 0.1021,
+    "tokens": 199,
+    "truncated": false,
+    "dropped": []
+   },
+   "heuristic": {
+    "ms_p50": 0.0339,
+    "ms_p95": 0.0435,
+    "tokens": 593,
+    "truncated": false,
+    "dropped": []
+   }
+  },
+  {
+   "state_keys": 20000,
+   "state_json_bytes": 2403016,
+   "tiktoken": {
+    "ms_p50": 0.0882,
+    "ms_p95": 0.1035,
+    "tokens": 200,
+    "truncated": false,
+    "dropped": []
+   },
+   "heuristic": {
+    "ms_p50": 0.034,
+    "ms_p95": 0.0449,
+    "tokens": 599,
+    "truncated": false,
+    "dropped": []
+   }
+  }
+ ]
+}

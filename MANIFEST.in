@@ -1,0 +1,4 @@
+include LICENSE README.md CHANGELOG.md COMPACT_WIRE_SPEC.md BENCHMARK_12_HOP.md TOKENIZER_BENCHMARK.md VALIDATION_REPORT.md
+recursive-include tests *.py
+recursive-include examples *.py
+recursive-include benchmarks *.py *.json

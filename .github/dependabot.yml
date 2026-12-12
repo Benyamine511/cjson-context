@@ -1,0 +1,11 @@
+# Updates of the pinned GitHub Actions (commit + tag comment) and of the Python dependencies.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
