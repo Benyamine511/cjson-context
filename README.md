@@ -2,8 +2,44 @@
 
 [![CI](https://github.com/Benyamine511/cjson-context/actions/workflows/ci.yml/badge.svg)](https://github.com/Benyamine511/cjson-context/actions/workflows/ci.yml)
 
-Version **0.1.0**, Apache-2.0. Delta state sync, session isolation + optional HMAC,
-and token-budgeted per-agent context projection (`project_context`). Import name: `cjson_context`.
+**Give each agent in a multi-agent pipeline only the part of the shared state it needs, within a token budget, and sync that state between agents as deltas instead of resending it whole.**
+
+In a multi-agent pipeline, the shared context tends to grow at every hop, and every agent ends up reading everything: data it does not need, data it should not see, and tokens you pay for. `cjson-context` keeps one versioned JSON state that agents update with small changes, and builds a per-role view of it.
+
+```bash
+pip install cjson-context
+```
+
+```python
+from cjson_context import CJSONPipeline, ContextSpec, PipelineContract, PipelineHop
+
+contract = PipelineContract("support")
+contract.add_hop(1, "Intake")
+pipeline = CJSONPipeline("ticket-7", contract)
+pipeline.process_hop(PipelineHop(1, "Intake", {
+    "customer": {"name": "Ali", "email": "ali@example.com", "card": "**** 4242"},
+    "ticket": {"issue": "Refund not received", "priority": "high"},
+}, [], 0.9))
+
+# The billing agent only needs the issue and the priority.
+spec = ContextSpec("billing", required_paths=("ticket.issue", "ticket.priority"), max_tokens=150)
+print(pipeline.project_context(spec).to_prompt_block())
+# [context role=billing seq=1]
+# {"data":{"ticket":{"issue":"Refund not received","priority":"high"}}}
+# [/context]
+```
+
+The customer fields are not in the billing agent's context.
+
+- **Per-agent projection**: `ContextSpec` lists the dotted paths a role may read; anything else stays out.
+- **Strict token budget**: optional paths are dropped by priority; if the required part alone does not fit, `ValueError` is raised instead of silently exceeding `max_tokens`.
+- **Delta sync**: agents contribute changes to a shared JSON state; only a recursive patch (or a snapshot when smaller) is sent, with sequence checks and gap rejection.
+- **Isolated sessions**: frames from another session are rejected; optional HMAC-SHA256 rejects tampered or unsigned frames.
+- **Zero mandatory dependencies**, Python 3.10+, Apache-2.0.
+
+Limits: projection limits what a role *receives*; it is not access control on the store itself. Without `tiktoken` (`cjson-context[tokenizer]`), token counts use a safe upper bound higher than the real count. HMAC gives integrity, not confidentiality. [Protocol status and limitations](https://github.com/Benyamine511/cjson-context/blob/main/README.md#protocol-status-and-limitations).
+
+Version **0.1.0**, Apache-2.0. Import name: `cjson_context`.
 
 CJSON is a stateful transport for multi-agent LLM pipelines:
 
@@ -16,69 +52,6 @@ CJSON is a stateful transport for multi-agent LLM pipelines:
    as compact diagnostics, successes are implicit.
 4. **Stateful sessions** — sequence checking, gap rejection, periodic or
    size-triggered checkpoints, `request_resync()` recovery.
-
-The internal 5.4 line added per-agent context projection (Context Engineering, see
-below) and a better default checkpoint interval; the wire format is unchanged
-from 5.3.0. Version 5.3.0 was the robustness, security and scalability release.
-All figures below were measured on the same machine (Python 3.12.14, `tiktoken` 0.14.0) with
-the scripts in this repository; see `VALIDATION_REPORT.md` for the full
-before/after table.
-
-## Development history: what changed in the internal 5.4 line
-
-- **Context projection (new, first class)**: `ContextSpec`, `ProjectedContext` and
-  `ContextProjector` (`cjson_context/projection.py`), exposed as `project_context(spec)` on
-  `StateStore`, `CJSONPipeline` and `SharedCJSONPipeline`. An agent gets only the keys
-  it declared, optionally the last change, under a strict token budget.
-- **`i_frame_interval` default 50 → 250**, and `None` / `0` now mean "initial
-  I-frame + resync on demand only". Measured on the 6 architecture workloads at
-  500 hops (`benchmarks/benchmark_iframe_interval.py`): total wire bytes with 50 are
-  **1.52× – 3.26×** those with 250 (A 3.26, B 1.67, C 3.01, D 1.52, E 1.66,
-  F 1.84); disabling periodic I-frames saves a further 6 % – 28 % (250 / none =
-  1.07 – 1.39) at the cost of relying on `request_resync()` for recovery.
-- `StateStore.last_delta`: readable copy of the last applied change.
-- No new dependency (`dependencies = []`); `tiktoken` is used for exact budgets when present.
-- The wire format is unchanged from 5.3.0 (protocol version string stays 5.3.0).
-
-## Development history: what changed in the internal 5.3 line
-
-- **Session isolation**: every frame carries an 8-character session tag
-  (SHA-256 prefix of the session id); a frame from another session is rejected.
-- **Optional HMAC-SHA256** (`hmac_key=...`, ≥ 16 bytes): covers session id,
-  frame kind, sequence, payload, reasoning channel and signals; verified in
-  constant time (`hmac.compare_digest`); tampered, unsigned or cross-session
-  frames are rejected fail-closed with `ValueError`.
-- **DoS hardening**: nesting is checked linearly *before* parsing
-  (`MAX_WIRE_DEPTH = 512`) and `RecursionError` is converted to `ValueError`
-  (a 100,000-level payload now raises `ValueError`, 5.2.3 raised `RecursionError`).
-- **Private diagnostics**: `DataContract(redact_values=True)` by default —
-  validation messages give field, rule and value type, never the raw value.
-- **Bounded memory**: `max_history=1000` results (exact aggregates in
-  `summary()`), `max_reasoning_history=500` steps/sources windows mirrored by
-  the receiver, LRU embedding cache (4,096). 2,000 hops: **36.5 MB → 2.2 MB**
-  retained; I-frame after 2,000 hops **41,827 → 11,040 bytes**.
-- **O(|Δ|) hops**: patches are derived from the contribution
-  (`DeltaEncoder.encode_contribution`, property-tested against the canonical
-  encoder on 10,000 random cases) and committed in place with rollback. One-key
-  update: **0.32 / 2.78 / 13.77 ms → 0.024 / 0.024 / 0.026 ms** (p50) on
-  100 / 1,000 / 5,000-key states. The JSON baseline is now opt-in
-  (`measure_baseline=True`).
-- **Frame choice counts both channels**: an I-frame is chosen only when it is
-  smaller *including* its reasoning checkpoint (5.2.3 compared data only and,
-  on tiny states, sent an I-frame with the whole reasoning history every hop).
-- **Evaluator fixed**: one tokenizer for engine and evaluator (snake/camel/
-  kebab case, acronyms, stop words, light stemming); grounding cross-check
-  (field name tokens or literal value mentioned). 12-hop example:
-  cross-check **0/12 → 12/12**, `STABLE` **0 → 10** hops; the two remaining
-  signals are real contract violations (hop 3 `train_size` out of range, hop 6
-  missing source). Off-topic reasoning still fails (0/12 pass).
-- **Thread-safe decoder**, `-0.0`/`0.0` treated as distinct JSON values, dead
-  code and misleading `*_tokens` aliases removed.
-- **Packaging**: `pyproject.toml`, zero mandatory dependency (`numpy` and
-  `tiktoken` are extras), `py.typed`, `ruff` and `mypy --strict` clean.
-
-Breaking changes are listed in `CHANGELOG.md` (wire schema 3, handshake
-fields, removed aliases, `json_baseline_bytes` is `None` unless measured).
 
 ## Installation
 
@@ -257,3 +230,66 @@ confidentiality (use TLS), key exchange/rotation, or replay protection across
 re-created sessions that reuse the same session id and key (use a fresh
 session id per session). Receivers reject gaps; the sender must recover with an
 I-frame. Contracts must not be mutated during submission.
+
+The internal 5.4 line added per-agent context projection (Context Engineering, see
+the "Context projection" section above) and a better default checkpoint interval; the wire format is unchanged
+from 5.3.0. Version 5.3.0 was the robustness, security and scalability release.
+All figures in this README were measured on the same machine (Python 3.12.14, `tiktoken` 0.14.0) with
+the scripts in this repository; see `VALIDATION_REPORT.md` for the full
+before/after table.
+
+## Development history: what changed in the internal 5.4 line
+
+- **Context projection (new, first class)**: `ContextSpec`, `ProjectedContext` and
+  `ContextProjector` (`cjson_context/projection.py`), exposed as `project_context(spec)` on
+  `StateStore`, `CJSONPipeline` and `SharedCJSONPipeline`. An agent gets only the keys
+  it declared, optionally the last change, under a strict token budget.
+- **`i_frame_interval` default 50 → 250**, and `None` / `0` now mean "initial
+  I-frame + resync on demand only". Measured on the 6 architecture workloads at
+  500 hops (`benchmarks/benchmark_iframe_interval.py`): total wire bytes with 50 are
+  **1.52× – 3.26×** those with 250 (A 3.26, B 1.67, C 3.01, D 1.52, E 1.66,
+  F 1.84); disabling periodic I-frames saves a further 6 % – 28 % (250 / none =
+  1.07 – 1.39) at the cost of relying on `request_resync()` for recovery.
+- `StateStore.last_delta`: readable copy of the last applied change.
+- No new dependency (`dependencies = []`); `tiktoken` is used for exact budgets when present.
+- The wire format is unchanged from 5.3.0 (protocol version string stays 5.3.0).
+
+## Development history: what changed in the internal 5.3 line
+
+- **Session isolation**: every frame carries an 8-character session tag
+  (SHA-256 prefix of the session id); a frame from another session is rejected.
+- **Optional HMAC-SHA256** (`hmac_key=...`, ≥ 16 bytes): covers session id,
+  frame kind, sequence, payload, reasoning channel and signals; verified in
+  constant time (`hmac.compare_digest`); tampered, unsigned or cross-session
+  frames are rejected fail-closed with `ValueError`.
+- **DoS hardening**: nesting is checked linearly *before* parsing
+  (`MAX_WIRE_DEPTH = 512`) and `RecursionError` is converted to `ValueError`
+  (a 100,000-level payload now raises `ValueError`, 5.2.3 raised `RecursionError`).
+- **Private diagnostics**: `DataContract(redact_values=True)` by default —
+  validation messages give field, rule and value type, never the raw value.
+- **Bounded memory**: `max_history=1000` results (exact aggregates in
+  `summary()`), `max_reasoning_history=500` steps/sources windows mirrored by
+  the receiver, LRU embedding cache (4,096). 2,000 hops: **36.5 MB → 2.2 MB**
+  retained; I-frame after 2,000 hops **41,827 → 11,040 bytes**.
+- **O(|Δ|) hops**: patches are derived from the contribution
+  (`DeltaEncoder.encode_contribution`, property-tested against the canonical
+  encoder on 10,000 random cases) and committed in place with rollback. One-key
+  update: **0.32 / 2.78 / 13.77 ms → 0.024 / 0.024 / 0.026 ms** (p50) on
+  100 / 1,000 / 5,000-key states. The JSON baseline is now opt-in
+  (`measure_baseline=True`).
+- **Frame choice counts both channels**: an I-frame is chosen only when it is
+  smaller *including* its reasoning checkpoint (5.2.3 compared data only and,
+  on tiny states, sent an I-frame with the whole reasoning history every hop).
+- **Evaluator fixed**: one tokenizer for engine and evaluator (snake/camel/
+  kebab case, acronyms, stop words, light stemming); grounding cross-check
+  (field name tokens or literal value mentioned). 12-hop example:
+  cross-check **0/12 → 12/12**, `STABLE` **0 → 10** hops; the two remaining
+  signals are real contract violations (hop 3 `train_size` out of range, hop 6
+  missing source). Off-topic reasoning still fails (0/12 pass).
+- **Thread-safe decoder**, `-0.0`/`0.0` treated as distinct JSON values, dead
+  code and misleading `*_tokens` aliases removed.
+- **Packaging**: `pyproject.toml`, zero mandatory dependency (`numpy` and
+  `tiktoken` are extras), `py.typed`, `ruff` and `mypy --strict` clean.
+
+Breaking changes are listed in `CHANGELOG.md` (wire schema 3, handshake
+fields, removed aliases, `json_baseline_bytes` is `None` unless measured).
