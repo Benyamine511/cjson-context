@@ -633,7 +633,7 @@ class TestPublicApi:
     def test_exports_and_version(self):
         for name in ("ContextSpec", "ProjectedContext", "ContextProjector"):
             assert name in cjson_context.__all__
-        assert cjson_context.__version__ == "0.1.0"
+        assert cjson_context.__version__ == "0.2.0"
 
 
 def test_example_runs_and_respects_budgets():

@@ -47,7 +47,7 @@ The customer fields are not in the billing agent's context.
 
 Limits: projection limits what a role *receives*; it is not access control on the store itself. Without `tiktoken` (`cjson-context[tokenizer]`), token counts use a safe upper bound higher than the real count. HMAC gives integrity, not confidentiality. [Protocol status and limitations](https://github.com/Benyamine511/cjson-context/blob/main/README.md#protocol-status-and-limitations).
 
-Version **0.1.0**, Apache-2.0. Import name: `cjson_context`.
+Version **0.2.0**, Apache-2.0. Import name: `cjson_context`.
 
 CJSON is a stateful transport for multi-agent LLM pipelines:
 
@@ -66,6 +66,7 @@ CJSON is a stateful transport for multi-agent LLM pipelines:
 ```bash
 pip install cjson-context                      # zero dependencies
 pip install "cjson-context[tokenizer]"         # exact token counts (tiktoken)
+pip install "cjson-context[mcp]"               # governed MCP proxy (mcp>=2.0)
 pip install "cjson-context[embeddings]"        # semantic evaluator (sentence-transformers, numpy)
 pip install -e ".[dev]"                      # tests, mypy, ruff, build
 ```
@@ -182,6 +183,108 @@ costs **0.087 / 0.087 / 0.088 / 0.088 ms p50** with `tiktoken` (p95 0.100 – 0.
 median (max 0.2 – 7.1 ms per architecture: garbage collector, thread scheduling);
 on the architectures with larger contexts (A, D) the p50 is above 0.1 ms because
 counting ~250 – 370 tokens exactly dominates.
+
+
+## Governed MCP proxy (`cjson-context[mcp]`)
+
+When an agent connects to multiple MCP servers (GitHub, SQL/CRM, web fetchers,
+media tools), raw tool catalogs and tool responses can quickly consume tens of
+thousands of tokens and expose fields or resources a role should never see.
+
+The optional `cjson_context.mcp` subpackage wraps one or more upstream MCP
+servers behind a standard MCP server bound to a role:
+
+```bash
+pip install "cjson-context[mcp,tokenizer]"
+```
+
+```python
+import asyncio
+from mcp import Client
+from mcp.server.mcpserver import MCPServer
+from cjson_context.mcp import (
+    BinaryPolicy,
+    GovernancePolicy,
+    GovernedMCPProxy,
+    RolePolicy,
+    ToolFieldPolicy,
+)
+
+upstream = MCPServer("crm")
+
+
+@upstream.tool()
+def query_customer() -> str:
+    return '{"id": 7, "plan": "pro", "email": "alice@example.com", "iban": "FR760001"}'
+
+
+policy = GovernancePolicy(
+    roles={
+        "support": RolePolicy(
+            role="support",
+            allowed_tools=("crm.query_customer",),
+            default_denied_fields=("**.email", "**.iban"),
+            field_policies={
+                "crm.query_customer": ToolFieldPolicy(allowed_fields=("id", "plan")),
+            },
+            binary=BinaryPolicy(allow_binary=False, mode="deny"),
+            max_tokens=512,
+        )
+    }
+)
+
+proxy = GovernedMCPProxy(policy)
+proxy.register_upstream("crm", upstream)
+
+
+async def main() -> None:
+    async with Client(proxy.as_mcp_server("support")) as client:
+        res = await client.call_tool("crm.query_customer", {})
+        print(res.content[0].text)  # {"id":7,"plan":"pro"}
+
+
+asyncio.run(main())
+```
+
+Key guarantees:
+
+- **Fail-closed RBAC**: unknown roles, disallowed tools, disallowed resources,
+  and trapped `EmbeddedResource` URIs are blocked *before* any upstream server
+  is called.
+- **Universal normalization**: handles nested JSON lists (`rows[*].id`), dotted
+  keys (`["README.md"].status`), HTML (scripts/styles stripped), Markdown,
+  logs (`truncation_mode="tail"` preserves trailing stack traces), binary
+  media (replaced by SHA-256 references in `BlobStore` instead of base64),
+  `structured_content`, micro-returns, and `is_error=True` responses.
+- **Wire-level token budgets**: enforces `max_tokens` on `CallToolResult` and
+  `tools_list_max_tokens` on `ListToolsResult` including MCP JSON envelope
+  overhead.
+- **HMAC-SHA256 chained audit**: every allow/deny decision, token count, and
+  latency is chained in `AuditLog` without storing payload values or secrets.
+
+### Measured results (`benchmarks/benchmark_mcp_proxy.py`, `o200k_base`)
+
+| MCP family | Tool / operation | Raw tokens | Governed tokens | Reduction | Median latency | Leaks |
+|---|---|---:|---:|---:|---:|---:|
+| Complex JSON (lists) | `github.get_pr_files` | 81,213 | 1,198 | −98.5% | 31.2 ms | 0 |
+| Complex JSON (dotted keys) | `github.get_file_map` | 20,031 | 69 | −99.7% | 14.8 ms | 0 |
+| Tabular SQL / CRM | `sql.query_customers` | 9,989 | 407 | −95.9% | 18.1 ms | 0 |
+| Free text (HTML) | `web.fetch_article_html` | 5,825 | 348 | −94.0% | 13.4 ms | 0 |
+| Free text (logs, `tail`) | `web.tail_server_logs` | 15,115 | 353 | −97.7% | 13.3 ms | 0 |
+| Binary (PNG → SHA-256) | `media.get_dashboard_screenshot` | 13,709 | 110 | −99.2% | 12.7 ms | 0 |
+| Mixed + `EmbeddedResource` | `mixed.inspect_incident` | 2,199 | 187 | −91.5% | 12.1 ms | 0 |
+| Micro-return passthrough | `edge.health_ping` | 59 | 53 | −10.2% | 11.4 ms | 0 |
+| **Total (tool calls)** | **8 tools across 7 families** | **148,140** | **2,725** | **−98.2%** | — | **0** |
+| Tool catalog (`tools/list`) | 58 upstream → 10 `support` tools | 4,582 | 485 | −89.4% | 9.9 ms | 0 |
+
+**Honest limitations of `cjson_context.mcp`**:
+- Field redaction operates on structured JSON keys, not free-text PII detection
+  (an email or IBAN inside unstructured prose or logs is not redacted by key
+  policies alone).
+- Streaming / SSE responses and tool *input* argument filtering are not yet
+  implemented.
+- The proxy trusts the `role` passed to `as_mcp_server(role)`; in production,
+  bind `role` from a verified identity layer (e.g. JWT / OAuth).
 
 ## Thread-safe shared fan-in
 
