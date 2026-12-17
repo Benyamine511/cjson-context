@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0 — 2026-12-18
+
+Added
+- Optional governed MCP proxy subpackage `cjson_context.mcp` (installed via
+  `pip install "cjson-context[mcp]"`, keeping the core `cjson-context` package
+  at zero mandatory runtime dependencies).
+- `GovernancePolicy`, `RolePolicy`, `ToolFieldPolicy`, `BinaryPolicy`, and
+  `PolicyDeniedError` with fail-closed RBAC for `tools/list`, `tools/call`,
+  `resources/list`, `resources/read`, and `EmbeddedResource` blocks.
+- `UniversalMCPNormalizer` and `GovernedMCPProxy` supporting nested JSON lists
+  (`[*]`), dotted keys (`["README.md"]`), HTML stripping, `head` and `tail`
+  free-text truncation (`truncation_mode="tail"` for logs/stack traces),
+  out-of-band SHA-256 binary referencing (`BlobStore`), wire-level
+  `max_tokens` envelope budgeting, and graceful fallback when `tiktoken` is
+  not installed.
+- Thread-safe, append-only HMAC-SHA256 chained `AuditLog` (`verify_chain()`)
+  that records decisions, token counts, and latencies without storing payload
+  values or secrets.
+- Clear `ImportError` pointing to `pip install "cjson-context[mcp]"` when
+  `cjson_context.mcp` is imported without the optional `mcp` dependency.
+- Reproducible 7-family MCP benchmark (`benchmarks/benchmark_mcp_proxy.py`)
+  and unit, integration, and adversarial security test suites
+  (`tests/test_mcp_primitives.py`, `tests/test_mcp_proxy.py`).
+
 ## 0.1.0 — 2026-12-12
 
 First public release of **cjson-context** (import name `cjson_context`, Apache-2.0). It

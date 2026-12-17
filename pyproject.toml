@@ -6,14 +6,14 @@ build-backend = "setuptools.build_meta"
 # Distribution name "cjson-context"; import name "cjson_context" (no collision with the
 # unrelated legacy PyPI project "python-cjson", which installs a top-level "cjson").
 name = "cjson-context"
-version = "0.1.0"
+version = "0.2.0"
 description = "Stateful context engineering, delta sync, and token-budgeted context projection for multi-agent Python pipelines."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Benyamine Mazouni" }]
-keywords = ["context-engineering", "multi-agent", "llm", "delta", "state-management", "hmac"]
+keywords = ["context-engineering", "multi-agent", "llm", "delta", "state-management", "hmac", "mcp"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -37,7 +37,8 @@ Changelog = "https://github.com/Benyamine511/cjson-context/blob/main/CHANGELOG.m
 embeddings = ["sentence-transformers>=3.0", "numpy>=1.24"]
 tokenizer = ["tiktoken>=0.7"]
 benchmark = ["tiktoken>=0.7"]
-dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.6", "build>=1.2", "tiktoken>=0.7", "numpy>=1.24"]
+mcp = ["mcp>=2.0,<3"]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.6", "build>=1.2", "tiktoken>=0.7", "numpy>=1.24", "mcp>=2.0,<3"]
 
 [tool.setuptools]
 include-package-data = true
