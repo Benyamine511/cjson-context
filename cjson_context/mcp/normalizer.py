@@ -43,6 +43,15 @@ from .tokens import (
 CALL_TOOL_ENVELOPE_RESERVE = 24
 LIST_TOOLS_ENVELOPE_RESERVE = 36
 
+_MCP_SERVER_META_PROBE = (
+    '{"_meta":{"io.modelcontextprotocol/serverInfo":{"name":"cjson-mcp-proxy:default-role","version":"0.0.0"}}}'
+)
+
+
+def _envelope_reserve(base_tokens: int, encoding: str) -> int:
+    """Compute wire envelope reserve in the active tokenizer's unit (BPE tokens or UTF-8 bytes)."""
+    return max(base_tokens, count_tokens(_MCP_SERVER_META_PROBE, encoding) + 16)
+
 
 @dataclass(frozen=True)
 class BlobRecord:
@@ -356,7 +365,9 @@ class UniversalMCPNormalizer:
         mode: TruncationMode = "head",
     ) -> types.CallToolResult:
         """Trim text blocks if the full MCP CallToolResult wire serialization exceeds max_tokens."""
-        if max_tokens < 32 or count_mcp_model_tokens(result, self.encoding) <= max_tokens:
+        meta_reserve = _envelope_reserve(CALL_TOOL_ENVELOPE_RESERVE, self.encoding)
+        effective_max = max(32, max_tokens - meta_reserve)
+        if max_tokens < 32 or count_mcp_model_tokens(result, self.encoding) <= effective_max:
             return result
 
         trunc_mode: TruncationMode = "tail" if mode == "tail" else "head"
@@ -369,9 +380,9 @@ class UniversalMCPNormalizer:
                 is_error=result.is_error,
             )
             wire_toks = count_mcp_model_tokens(candidate, self.encoding)
-            if wire_toks <= max_tokens:
+            if wire_toks <= effective_max:
                 return candidate
-            excess = wire_toks - max_tokens
+            excess = wire_toks - effective_max
             text_pairs = [(i, b) for i, b in enumerate(blocks) if isinstance(b, types.TextContent)]
             if not text_pairs:
                 break
@@ -380,12 +391,23 @@ class UniversalMCPNormalizer:
             target_toks = max(16, cur_toks - excess - 8)
             if target_toks >= cur_toks:
                 break
-            new_txt, _ = truncate_text_to_tokens(
-                blk.text,
-                target_toks,
-                encoding=self.encoding,
-                mode=trunc_mode,
-            )
+            stripped_blk = blk.text.strip()
+            new_txt: str | None = None
+            if stripped_blk.startswith(("{", "[")):
+                try:
+                    parsed_blk = json.loads(stripped_blk)
+                except (json.JSONDecodeError, TypeError, ValueError):
+                    parsed_blk = None
+                if parsed_blk is not None:
+                    shrunk_blk = _enforce_json_token_budget(parsed_blk, target_toks, encoding=self.encoding)
+                    new_txt = canonical_json(shrunk_blk)
+            if new_txt is None:
+                new_txt, _ = truncate_text_to_tokens(
+                    blk.text,
+                    target_toks,
+                    encoding=self.encoding,
+                    mode=trunc_mode,
+                )
             blocks[largest_idx] = types.TextContent(type="text", text=new_txt)
 
         return types.CallToolResult(
@@ -403,7 +425,7 @@ class UniversalMCPNormalizer:
         role_policy: RolePolicy,
     ) -> types.CallToolResult:
         field_policy = role_policy.get_field_policy(tool_name)
-        total_budget = max(16, role_policy.max_tokens - CALL_TOOL_ENVELOPE_RESERVE)
+        total_budget = max(16, role_policy.max_tokens - _envelope_reserve(CALL_TOOL_ENVELOPE_RESERVE, self.encoding))
 
         if result.is_error:
             err_blocks: list[types.ContentBlock] = []
@@ -643,7 +665,10 @@ class UniversalMCPNormalizer:
             candidate = [*final_tools, tool_map[k]]
             res_probe = types.ListToolsResult(tools=candidate)
             dumped = res_probe.model_dump(mode="json", by_alias=True, exclude_none=True)
-            if count_json_tokens(dumped, self.encoding) + LIST_TOOLS_ENVELOPE_RESERVE <= budget:
+            if (
+                count_json_tokens(dumped, self.encoding) + _envelope_reserve(LIST_TOOLS_ENVELOPE_RESERVE, self.encoding)
+                <= budget
+            ):
                 final_tools = candidate
             elif not final_tools:
                 break
