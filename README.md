@@ -16,10 +16,18 @@ from cjson_context import CJSONPipeline, ContextSpec, PipelineContract, Pipeline
 contract = PipelineContract("support")
 contract.add_hop(1, "Intake")
 pipeline = CJSONPipeline("ticket-7", contract)
-pipeline.process_hop(PipelineHop(1, "Intake", {
-    "customer": {"name": "Ali", "email": "ali@example.com", "card": "**** 4242"},
-    "ticket": {"issue": "Refund not received", "priority": "high"},
-}, [], 0.9))
+pipeline.process_hop(
+    PipelineHop(
+        1,
+        "Intake",
+        {
+            "customer": {"name": "Ali", "email": "ali@example.com", "card": "**** 4242"},
+            "ticket": {"issue": "Refund not received", "priority": "high"},
+        },
+        [],
+        0.9,
+    )
+)
 
 # The billing agent only needs the issue and the priority.
 spec = ContextSpec("billing", required_paths=("ticket.issue", "ticket.priority"), max_tokens=150)
